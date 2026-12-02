@@ -30,12 +30,12 @@ hook is dormant on an empty ledger, so nothing fires until there's something to 
 
 ## 3. Merge the hook wiring into `~/.claude/settings.json`
 
-`settings.snippet.json` is a **fragment**, not a drop-in file. Merge its four entries into the
+`settings.snippet.json` is a **fragment**, not a drop-in file. Merge its six entries into the
 matching arrays of your existing `~/.claude/settings.json`:
 
-- `SessionStart` → `skill-forge-status.sh` (surfaces your active forged skills each session)
+- `SessionStart` → `skill-forge-status.sh` (surfaces your active forged skills each session) and `skill-forge-harness-nudge.sh --session` (a concise project-harness review at lifecycle boundaries)
 - `PostToolUse` matcher `"Skill"` → `skill-forge-usage.sh PostToolUse` (counts usage, nudges refine)
-- `UserPromptSubmit` → `skill-forge-scan-nudge.sh` (nudges a scan at your wrap-up command)
+- `UserPromptSubmit` → `skill-forge-scan-nudge.sh` (nudges a scan at your wrap-up command) and `skill-forge-harness-nudge.sh` (only for explicit `/ce-plan`, `/ce-work`, `/save-session`, or `/compact` boundaries)
 
 If you already have blocks for these events, add the skill-forge command to the existing block's
 `hooks` array rather than creating a duplicate event block. Claude Code runs each command through a
@@ -64,6 +64,21 @@ Start a fresh Claude Code session. With an empty ledger, skill-forge is silent �
 - **Closer previews its three writes:** `~/.claude/skills/skill-forge/close-refine <name> --dry-run` → prints the counter reset, the ledger stamp, and the usage line, and writes nothing.
 
 Then run your wrap-up command and confirm the scan nudge appears.
+
+## Harness and memory maintenance
+
+`skill-forge-harness-nudge.sh` deliberately evaluates the effective project harness at selected
+boundaries rather than on every prompt: session lifecycle (`startup|resume|clear|compact`) and
+explicit planning, execution, wrap-up, or compaction commands. The nudge asks the agent to check
+the effective `CLAUDE.md` (or higher-priority `.hermes.md`/`AGENTS.md`) for stale commands, missing
+test/eval steps, and drift in executor or approval boundaries. It is advisory: working instructions
+stay untouched, and a change still requires evidence.
+
+This loop does **not** hand-write another summary after a session compacts. Hermes owns session
+compaction. For persistent Hermes memory, use its built-in turn-based review (`memory.nudge_interval`)
+and the `memory` tool's atomic batch operations; it never silently discards an entry. A useful
+starting cadence is five turns on an actively maintained harness, then relax it when memory remains
+comfortably below its limit.
 
 ## Kill switch
 

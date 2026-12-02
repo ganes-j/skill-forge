@@ -66,13 +66,28 @@ skills/skill-forge/close-refine    closes a refine pass: counter reset + ledger 
 hooks/skill-forge-status.sh        SessionStart — surfaces active forged skills; silent when empty
 hooks/skill-forge-usage.sh         PostToolUse(Skill) — counts uses, nudges at threshold
 hooks/skill-forge-scan-nudge.sh    UserPromptSubmit — nudges a scan at your wrap-up command
+hooks/skill-forge-harness-nudge.sh UserPromptSubmit + SessionStart — checks CLAUDE.md/harness drift at selected boundaries
 skill-forge/                       empty state scaffold (ledger.jsonl, usage.jsonl, counts/)
-settings.snippet.json              the four hook wirings to merge into ~/.claude/settings.json
+settings.snippet.json              the six hook wirings to merge into ~/.claude/settings.json
 INSTALL.md                         install + the wrap-up wiring note
 ```
 
 The hooks are stdlib bash + `jq`. The closer is one stdlib-only Python 3 script. No network, no
 packages to install.
+
+### Harness and memory checkpoints
+
+The optional harness nudge keeps the *setup around* a skill honest, not just the skill itself. It
+runs only at selected high-leverage points: session lifecycle boundaries and explicit `/ce-plan`,
+`/ce-work`, `/save-session`, or `/compact` commands. It asks for a short evidence-based check of
+the effective `CLAUDE.md` (or a higher-priority `.hermes.md`/`AGENTS.md`): runnable commands,
+test/eval harness, executor/approval limits, and stale or duplicated instructions. A clean check is
+the normal result; it never rewrites instructions merely because the checkpoint fired.
+
+Session compaction belongs to the host, so the hook never creates a competing handoff summary.
+Persistent Hermes memory is different: configure the built-in `memory.nudge_interval` for an
+automatic periodic review and use the `memory` tool to atomically consolidate entries when needed.
+That is intentional automation without silent deletion.
 
 ## Install
 

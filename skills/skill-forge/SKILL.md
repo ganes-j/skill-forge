@@ -104,6 +104,7 @@ Read `ledger.jsonl` + `counts/`. Print each active forged skill: name, uses-sinc
 - `skill-forge-usage.sh` (PostToolUse on `Skill`) increments `counts/<name>` and nudges at threshold. You don't call it — it feeds you.
 - `skill-forge-status.sh` (SessionStart) surfaces active forged skills + refine-due, so they stay top-of-mind. Silent when the ledger is empty.
 - Your session-wrap-up command/ritual should carry a scan step — that is the canonical wrap-up trigger (see the install notes for wiring it, including the requirement that the scan be invoked *through the `Skill` tool* so the usage hook can count it).
+- `skill-forge-harness-nudge.sh` evaluates the effective project harness only at selected boundaries: session lifecycle and explicit `/ce-plan`, `/ce-work`, `/save-session`, or `/compact` commands. Check `CLAUDE.md` unless `.hermes.md` or `AGENTS.md` takes precedence; verify commands, eval coverage, executor/approval limits, and stale or duplicate instructions. A clean check changes nothing. The hook never creates a competing summary after compaction: Hermes owns session compaction, while persistent memory is periodically reviewed through `memory.nudge_interval` and atomically consolidated through the `memory` tool.
 
 ## Common mistakes
 
