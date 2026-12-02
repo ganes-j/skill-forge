@@ -83,5 +83,16 @@ touch "$TMP/home/.claude/.forge-off"
 ks="$(echo "$PAYLOAD" | run skill-forge-usage.sh PostToolUse; run skill-forge-status.sh </dev/null)"
 if [ -z "$ks" ]; then pass "silent when .forge-off exists"; else bad "not silenced"; fi
 
+rm -f "$TMP/home/.claude/.forge-off"
+echo "TEST 7: harness nudge fires only at selected explicit boundaries"
+harness_yes="$(printf '{\"prompt\":\"/ce-plan improve the test harness\"}' | run skill-forge-harness-nudge.sh)"
+if echo "$harness_yes" | grep -q 'HARNESS CHECK'; then pass "fires for /ce-plan"; else bad "missing /ce-plan harness nudge"; fi
+if echo "$harness_yes" | grep -q 'memory.nudge_interval'; then pass "documents non-destructive memory review path"; else bad "memory policy absent from harness nudge"; fi
+harness_no="$(printf '{\"prompt\":\"please explain the plan\"}' | run skill-forge-harness-nudge.sh)"
+if [ -z "$harness_no" ]; then pass "ignores incidental planning prose"; else bad "fires on non-boundary prompt"; fi
+harness_session="$(printf '{\"session_id\":\"verify\"}' | run skill-forge-harness-nudge.sh --session)"
+if echo "$harness_session" | grep -q 'session lifecycle boundary'; then pass "fires at selected lifecycle boundary"; else bad "missing lifecycle harness nudge"; fi
+if echo "$harness_session" | jq -e '.hookSpecificOutput.hookEventName == "SessionStart"' >/dev/null; then pass "returns the SessionStart hook event"; else bad "wrong lifecycle hook event"; fi
+
 echo
 if [ "$fail" = 0 ]; then echo "ALL SMOKE TESTS PASSED"; exit 0; else echo "SMOKE TESTS FAILED"; exit 1; fi

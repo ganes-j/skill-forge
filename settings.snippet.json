@@ -1,5 +1,5 @@
 {
-  "_comment": "Merge these four hook entries into the matching arrays of your ~/.claude/settings.json. Do NOT paste this file wholesale — it is a fragment. Claude Code runs each command through a shell, so $HOME expands; you may also use absolute paths. See INSTALL.md.",
+  "_comment": "Merge these six hook entries into the matching arrays of your ~/.claude/settings.json. Do NOT paste this file wholesale — it is a fragment. Claude Code runs each command through a shell, so $HOME expands; you may also use absolute paths. See INSTALL.md.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,12 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/skill-forge-status.sh",
+            "async": false
+          },
+          {
+            "_comment": "Selected lifecycle checkpoints for a concise CLAUDE.md/harness drift check.",
+            "type": "command",
+            "command": "$HOME/.claude/hooks/skill-forge-harness-nudge.sh --session",
             "async": false
           }
         ]
@@ -42,6 +48,12 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/skill-forge-scan-nudge.sh",
+            "timeout": 10
+          },
+          {
+            "_comment": "Selected explicit /ce-plan, /ce-work, /save-session, and /compact boundaries only.",
+            "type": "command",
+            "command": "$HOME/.claude/hooks/skill-forge-harness-nudge.sh",
             "timeout": 10
           }
         ]
